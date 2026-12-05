@@ -184,3 +184,10 @@ body {
     animation: none;
   }
 }
+
+/* Touch screens: the ghost text is tappable (it accepts, see Editor.tsx). */
+@media (pointer: coarse) {
+  .cm-ghost {
+    cursor: pointer;
+  }
+}

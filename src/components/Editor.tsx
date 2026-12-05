@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { EDITOR } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
+import TouchBar, { useTouch } from "@/components/TouchBar";
 
 const DEBOUNCE_MS = 200; // pause before asking; in-flight requests are cancelled as you type
 // Writer profile updates: after this much idle time, once enough has changed.
@@ -39,9 +40,17 @@ class GhostWidget extends WidgetType {
     if (this.ghost.dir) el.dataset.dir = this.ghost.dir;
     el.style.opacity = String(GHOST_OPACITY);
     el.textContent = this.ghost.text;
+    // Tapping the grey text accepts it (phones have no Tab). Keep the editor focused.
+    el.addEventListener("mousedown", (e) => e.preventDefault());
+    el.addEventListener("click", () => el.dispatchEvent(new Event(ACCEPT_EVENT, { bubbles: true })));
     return el;
   }
+  // The editor leaves events on the ghost alone; the listeners above handle them.
+  ignoreEvent() {
+    return true;
+  }
 }
+const ACCEPT_EVENT = "ghost:accept";
 
 const setGhost = StateEffect.define<Ghost | null>();
 // It disappears by itself as soon as the text changes or the cursor leaves its spot.
@@ -348,14 +357,34 @@ export default function Editor({
     };
   });
 
+  // A tap on the ghost text accepts it.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const accept = () => keys.current.tab();
+    el.addEventListener(ACCEPT_EVENT, accept);
+    return () => el.removeEventListener(ACCEPT_EVENT, accept);
+  }, []);
+
   const visible = suggestions.length > 0;
+  const touch = useTouch();
 
   return (
     <div ref={box} className="relative w-full">
       <div ref={parent} className={EDITOR} />
-      <div ref={hints} className={`absolute left-0 ${visible ? "" : "hidden"}`}>
+      {/* Keyboards get the key hints under the line; touch screens get the bar above the keyboard. */}
+      <div ref={hints} className={`absolute left-0 ${visible && !touch ? "" : "hidden"}`}>
         <KeyHints />
       </div>
+      {touch && (
+        <TouchBar
+          visible={visible}
+          onPrev={() => keys.current.move(-1)}
+          onNext={() => keys.current.move(1)}
+          onAccept={() => keys.current.tab()}
+          onDismiss={() => keys.current.escape()}
+        />
+      )}
 
       {error && (
         <p className="fixed bottom-4 left-4 max-w-md truncate text-xs text-muted" title={error}>
