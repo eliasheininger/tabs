@@ -7,7 +7,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { EDITOR } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
 
-const DEBOUNCE_MS = 300;
+const DEBOUNCE_MS = 200; // pause before asking; in-flight requests are cancelled as you type
 // Writer profile updates: after this much idle time, once enough has changed.
 const PROFILE_IDLE_MS = 10_000;
 const PROFILE_MIN_CHANGE = 250; // characters; each accept/dismiss counts as 50

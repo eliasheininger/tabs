@@ -6,6 +6,7 @@ import { chat } from "./openrouter";
 // Latency matters most here: gpt-oss-120b on Cerebras/Groq answers in ~0.5s (Haiku ~1.2s).
 const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-oss-120b";
 const PROVIDERS = (process.env.OPENROUTER_PROVIDERS ?? "cerebras,groq").split(",").filter(Boolean);
+// "none" for models that don't reason (Llama, Qwen instruct…): no reasoning parameter is sent.
 const REASONING_EFFORT = process.env.OPENROUTER_REASONING_EFFORT || "low";
 const COUNT = 5;
 
@@ -17,9 +18,10 @@ Rules:
 - Each continuation is the exact text to insert at the cursor, in the writer's voice, tense and language.
 - The user message says where the cursor is. Follow it exactly:
   - Mid-sentence: continue that same sentence. The first words must fit grammatically right after the last words before the cursor (after "I'm looking forward", "to seeing you" fits, "seeing you" does not).
-  - After a finished sentence (it ends with . ! or ?): write the NEXT sentence. It starts with a capital letter and stands on its own. Never tack a clause onto the finished sentence ("which…", "and…", "so…", "making…", "allowing…" are wrong there).
-- Keep each short (roughly 4-15 words): finish the current sentence, or write one next sentence. Never more than one sentence.
-- Make the options meaningfully different (different ideas or directions), best first.
+  - After a finished sentence (it ends with . ! or ?): start the NEXT sentence, with a capital letter. Never tack a clause onto the finished sentence ("which…", "and…", "so…", "making…", "allowing…" are wrong there).
+- Keep each short: aim for 3 to 4 words, never more than 4 (a word you repeat from before the cursor doesn't count). Fewer only when that finishes the sentence or a natural phrase; never a lone filler word ("But", "However"). Predict only the next few words the writer is most likely to type, not the rest of the sentence: a short guess is right far more often than a long one. Stopping mid-sentence is expected; only end with . ! or ? when the sentence really ends within those words.
+  - Good: after "I think the biggest problem with remote work is" → "the lack of structure", "staying focused at home", "that nobody talks anymore". Bad: "the lack of spontaneous collaboration that fuels creativity." (too long), "the lack" (too little).
+- Make the options meaningfully different (different likely next words), most likely first.
 - Never repeat text that is already before the cursor.
 - Never invent specific facts (surnames, dates, places, numbers, people) that are not in the text or the writer profile. Use the exact spellings from the profile.
 - If the text looks finished or nothing natural follows (e.g. right after a sign-off and name), return {"suggestions": []}.`;
@@ -72,7 +74,7 @@ The profile tells you HOW the writer writes (voice, tone, name, spellings), neve
   const content = await chat({
     model: MODEL,
     maxTokens: 2000,
-    reasoningEffort: REASONING_EFFORT,
+    reasoningEffort: REASONING_EFFORT === "none" ? undefined : REASONING_EFFORT,
     providers: PROVIDERS,
     signal,
     messages: [
@@ -150,11 +152,11 @@ export function cursorState(before: string): CursorState {
 }
 
 const CURSOR_HINT: Record<CursorState, string> = {
-  start: "Cursor: at the very start of the text. Write its first sentence.",
-  "new-line": "Cursor: at the start of a new line. Write the first sentence of that line, starting with a capital letter.",
+  start: "Cursor: at the very start of the text. Write its first few words.",
+  "new-line": "Cursor: at the start of a new line. Write the first few words of that line, starting with a capital letter.",
   "sentence-end":
-    "Cursor: right after a FINISHED sentence. Every suggestion must be a NEW sentence that starts with a capital letter. Do not continue the previous sentence.",
-  "mid-sentence": "Cursor: in the middle of a sentence. Continue that same sentence so the join reads naturally.",
+    "Cursor: right after a FINISHED sentence. Every suggestion must be the first few words of a NEW sentence, starting with a capital letter. Do not continue the previous sentence.",
+  "mid-sentence": "Cursor: in the middle of a sentence. Give the next few words of that same sentence so the join reads naturally.",
 };
 
 // A new sentence starts with a capital letter, a digit, or an opening quote/bracket.
