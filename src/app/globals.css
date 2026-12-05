@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode is a `.dark` class on <html> (next-themes, toggled in the nav). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #fbfbfa;
   --foreground: #1a1a1a;
@@ -9,6 +12,8 @@
   --accent: rgb(26 26 26 / 0.06);
   --border: rgb(26 26 26 / 0.1);
   --destructive-foreground: var(--color-red-700);
+  /* Theme switch wipe (src/components/ui/skiper-ui/skiper26.tsx). */
+  --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -24,15 +29,14 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #111110;
-    --foreground: #ececea;
-    --muted: #6b6b67;
-    --accent: rgb(236 236 234 / 0.08);
-    --border: rgb(236 236 234 / 0.1);
-    --destructive-foreground: var(--color-red-400);
-  }
+.dark {
+  color-scheme: dark;
+  --background: #111110;
+  --foreground: #ececea;
+  --muted: #6b6b67;
+  --accent: rgb(236 236 234 / 0.08);
+  --border: rgb(236 236 234 / 0.1);
+  --destructive-foreground: var(--color-red-400);
 }
 
 @layer base {
@@ -47,4 +51,110 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Editor motion (src/components/Editor.tsx): soft fades plus small movement,
+   on a gentle ease-in-out curve. */
+:root {
+  --ease-smooth: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.ghost-in {
+  /* `top` moves inline text (transforms don't apply to inline spans); it needs a
+     length to animate to, not `auto`. */
+  position: relative;
+  top: 0;
+  /* Arrival: a plain fade in place, the same feel as Tab's fade (no slide). */
+  animation: ghost-appear 500ms var(--ease-smooth);
+}
+@keyframes ghost-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Switching with ↑/↓: the next suggestion fades in sliding from below (↓) or above (↑). */
+@keyframes ghost-from-below {
+  from {
+    opacity: 0;
+    top: 0.5em;
+  }
+}
+@keyframes ghost-from-above {
+  from {
+    opacity: 0;
+    top: -0.5em;
+  }
+}
+.ghost-in[data-dir="down"] {
+  animation: ghost-from-below 340ms var(--ease-smooth);
+}
+.ghost-in[data-dir="up"] {
+  animation: ghost-from-above 340ms var(--ease-smooth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-in,
+  .ghost-in[data-dir] {
+    animation-duration: 1ms;
+  }
+}
+
+/* Live-preview markdown (src/components/markdown.ts). Headings get size by level
+   (the one exception to one text size); marks are muted while you edit them. */
+.cm-md-heading {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.cm-md-h1 {
+  font-size: 1.6em;
+  line-height: 1.3;
+}
+.cm-md-h2 {
+  font-size: 1.3em;
+  line-height: 1.35;
+}
+.cm-md-h3 {
+  font-size: 1.1em;
+}
+.cm-md-strong {
+  font-weight: 600;
+}
+.cm-md-em {
+  font-style: italic;
+}
+.cm-md-strike {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cm-md-code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  background: var(--accent);
+  border-radius: 4px;
+  padding: 0.1em 0.25em;
+}
+.cm-md-link {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+.cm-md-mark {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Accepted suggestion: starts at the ghost's opacity and fades up to full. */
+@keyframes accept-in {
+  from {
+    opacity: 0.5;
+  }
+}
+.accept-ink {
+  animation: accept-in 500ms var(--ease-smooth);
+}
+@media (prefers-reduced-motion: reduce) {
+  .accept-ink {
+    animation-duration: 1ms;
+  }
 }

@@ -2,6 +2,7 @@
 // only import this from route handlers / server code.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { plainLine } from "./plain";
 
 let client: SupabaseClient | undefined;
 
@@ -24,9 +25,8 @@ export type Entry = {
   updated_at: string;
 };
 
-/** First non-empty line, trimmed to a reasonable length. */
+/** First line with text, without its markdown, trimmed to a reasonable length. */
 export function titleFrom(content: string): string {
-  const line = content.split("\n").find((l) => l.trim()) ?? "";
-  const t = line.trim();
+  const t = content.split("\n").map(plainLine).find(Boolean) ?? "";
   return t.length > 80 ? `${t.slice(0, 79)}…` : t;
 }

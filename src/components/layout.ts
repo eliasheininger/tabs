@@ -8,6 +8,8 @@ export const PAGE = "mx-auto flex min-h-screen w-full max-w-2xl flex-1 flex-col 
 // src/components/CopyButton.tsx, which is kept for later but not shown right now).
 export const ABOVE = "h-0 -translate-y-13";
 export const TEXT = "w-full whitespace-pre-wrap break-words text-lg leading-7";
+// CodeMirror editors (markdown.ts) handle their own wrapping: just size and line height.
+export const EDITOR = "w-full text-lg leading-7";
 
 // Grow a textarea to fit its content so the page scrolls, not the textarea.
 // Measuring means collapsing it for a moment, which shortens the page and makes

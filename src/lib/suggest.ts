@@ -55,15 +55,18 @@ export async function suggest({ before, after, profile, exclude = [], signal }: 
     .filter(Boolean)
     .join("\n\n");
 
-  // The profile goes in the system message: it changes rarely, so this prefix stays stable.
-  const system = profile?.trim()
+  // Only the parts of the profile that fit this text: its voice always, its people,
+  // projects and spellings only once the text mentions them (else the model steers
+  // every entry toward them).
+  const relevant = profile?.trim() ? relevantProfile(profile, `${before}\n${after}`, partial) : "";
+  const system = relevant
     ? `${SYSTEM_PROMPT}
 
 <writer_profile>
-${profile.trim()}
+${relevant}
 </writer_profile>
 
-Use the profile for the writer's voice, their name, and exact spellings. Phrases quoted in the profile are examples of how the writer sounds, not text to paste in: write a continuation that fits this sentence. Only bring in people, projects or topics from the profile when the text being written is already about them; never steer a sentence toward them. The text being written always takes priority over the profile.`
+The profile tells you HOW the writer writes (voice, tone, name, spellings), never WHAT to write about. The topic comes only from the text before the cursor: continue that text's own subject and argument, even if it is something the profile never mentions. Phrases quoted in the profile are examples of how the writer sounds, not text to paste in.`
     : SYSTEM_PROMPT;
 
   const content = await chat({
@@ -81,6 +84,54 @@ Use the profile for the writer's voice, their name, and exact spellings. Phrases
   return parseSuggestions(content, before, partial)
     .filter((s) => !skipped.has(s))
     .filter((s) => state !== "sentence-end" || startsSentence(s));
+}
+
+// Profile sections (see src/lib/profile.ts) by how they're used for one suggestion.
+const TOPIC_SECTIONS = new Set(["recurring topics"]); // never: pure steering
+const MENTION_SECTIONS = new Set(["people", "projects and work", "spellings"]); // only lines the text mentions
+
+/** The profile cut down to what this text needs: voice always, people/projects/spellings only when mentioned. */
+export function relevantProfile(profile: string, text: string, partial = ""): string {
+  const lower = text.toLowerCase();
+  const prefix = partial.length >= 2 ? partial.toLowerCase() : null;
+  // The writer's own name is everywhere in their text; it doesn't make a line relevant.
+  const about = /^##\s+about the writer\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/im.exec(profile)?.[1] ?? "";
+  const own = new Set((about.match(/[\p{Lu}][\p{L}'’-]{2,}/gu) ?? []).map((w) => w.toLowerCase()));
+  // Names in a line: capitalized words, except a plain first word ("Shares a …"), but
+  // including a labelled one ("Sarah: …"). A line counts if the text uses one of them,
+  // or the word being typed is the start of one ("Heini" → "Heininger").
+  const mentioned = (line: string) => {
+    const words = line.replace(/^\s*[-*]\s*/, "").match(/[\p{Lu}][\p{L}\p{N}'’-]{2,}:?/gu) ?? [];
+    const body = line.replace(/^\s*[-*]\s*/, "");
+    return words.some((w, i) => {
+      const isLabel = w.endsWith(":");
+      const name = w.replace(/:$/, "");
+      if (i === 0 && body.startsWith(name) && !isLabel && !/^\S+$/.test(body.trim())) return false;
+      const n = name.toLowerCase();
+      if (own.has(n) && section !== "spellings") return false;
+      return new RegExp(`(^|[^\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(lower) || (prefix && n.startsWith(prefix));
+    });
+  };
+
+  const out: string[] = [];
+  let section = "";
+  let buffer: string[] = [];
+  const flush = () => {
+    const bullets = buffer.filter((l) => l.trim());
+    if (TOPIC_SECTIONS.has(section)) bullets.length = 0;
+    const keep = MENTION_SECTIONS.has(section) ? bullets.filter(mentioned) : bullets;
+    if (keep.length) out.push(`## ${section.replace(/^./, (c) => c.toUpperCase())}`, ...keep, "");
+    buffer = [];
+  };
+  for (const line of profile.split("\n")) {
+    const heading = /^##\s+(.+)$/.exec(line);
+    if (heading) {
+      flush();
+      section = heading[1].trim().toLowerCase();
+    } else if (!/^#\s/.test(line)) buffer.push(line);
+  }
+  flush();
+  return out.join("\n").trim();
 }
 
 // Where the cursor is, worked out in code: the small model is bad at noticing that

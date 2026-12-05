@@ -5,12 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Kbd } from "@/components/ui/kbd";
 
-// ⌥ + letter: never clashes with browser shortcuts or typing. Matched on
+
+// ⌥ + letter (⌥ T, the theme, lives in ThemeToggle): never clashes with browser shortcuts or typing. Matched on
 // e.code so it works on any keyboard layout (⌥ turns letters into symbols).
 const LINKS = [
   { href: "/write", label: "New Entry", key: "W" },
   { href: "/entries", label: "Entries", key: "E" },
-  { href: "/profile", label: "Profile", key: "P" },
+  { href: "/context", label: "Context", key: "C" },
 ];
 
 // An opened entry (/write/<id>) belongs to Entries; only a blank /write is "New Entry".
