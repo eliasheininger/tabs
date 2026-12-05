@@ -1,11 +1,10 @@
 // Writer profile: a CLAUDE.md-style markdown file about the user, rewritten by the
-// model as they write. Stored as one row in Supabase (writer_profile) so it works
+// model as they write. Stored as one row in Supabase (writer_profile, see PROFILE_TABLE) so it works
 // on Vercel too; edit it by hand on /context.
 
 import { chat } from "./openrouter";
-import { db } from "./supabase";
+import { db, PROFILE_TABLE as TABLE } from "./supabase";
 
-const TABLE = "writer_profile";
 const ROW = 1; // single-user app: one profile
 const PROFILE_MODEL = process.env.OPENROUTER_PROFILE_MODEL || "anthropic/claude-sonnet-5.5";
 

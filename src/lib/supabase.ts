@@ -4,6 +4,13 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { plainLine } from "./plain";
 
+// Which tables to read and write. The public site uses the plain names: a shared demo
+// anyone can play with (`pnpm demo:reset` restores it). Set SUPABASE_TABLE_PREFIX=private_
+// in .env.local to use your own tables (private_entries, private_writer_profile) instead.
+const PREFIX = process.env.SUPABASE_TABLE_PREFIX ?? "";
+export const ENTRIES_TABLE = `${PREFIX}entries`;
+export const PROFILE_TABLE = `${PREFIX}writer_profile`;
+
 let client: SupabaseClient | undefined;
 
 export function db(): SupabaseClient {

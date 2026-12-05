@@ -1,5 +1,5 @@
 import { plainLine, plainText } from "@/lib/plain";
-import { db, titleFrom } from "@/lib/supabase";
+import { db, ENTRIES_TABLE, titleFrom } from "@/lib/supabase";
 
 // The text after the title line, as one plain paragraph (no markdown) for the list.
 function previewFrom(content: string): string {
@@ -12,7 +12,7 @@ function previewFrom(content: string): string {
 // List entries, newest first, each with a short preview.
 export async function GET() {
   const { data, error } = await db()
-    .from("entries")
+    .from(ENTRIES_TABLE)
     .select("id, title, content, updated_at")
     .order("updated_at", { ascending: false })
     .limit(200);
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   const { content } = await request.json();
   const text = typeof content === "string" ? content : "";
   const { data, error } = await db()
-    .from("entries")
+    .from(ENTRIES_TABLE)
     .insert({ content: text, title: titleFrom(text) })
     .select("id, title, updated_at")
     .single();
