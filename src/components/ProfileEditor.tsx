@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import CopyButton from "@/components/CopyButton";
 import Nav from "@/components/Nav";
 import { PAGE, TEXT, autosize } from "@/components/layout";
 
@@ -51,11 +50,6 @@ export default function ProfileEditor() {
       <Nav failed={failed} onSave={save} />
       <main className={PAGE}>
         {markdown !== null && (
-          <div className="mb-6">
-            <CopyButton getText={() => markdown} />
-          </div>
-        )}
-        {markdown !== null && (
           <textarea
             ref={ref}
             value={markdown}
@@ -63,7 +57,7 @@ export default function ProfileEditor() {
             spellCheck={false}
             rows={1}
             placeholder="Nothing yet. It builds itself as you write."
-            className={`${TEXT} block min-h-[40vh] resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted`}
+            className={`${TEXT} block resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted`}
           />
         )}
       </main>

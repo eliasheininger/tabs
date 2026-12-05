@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import CopyButton from "@/components/CopyButton";
 import Editor from "@/components/Editor";
 import Nav from "@/components/Nav";
 import { PAGE } from "@/components/layout";
@@ -17,7 +16,6 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
   const [failed, setFailed] = useState(false);
 
   const id = useRef(entryId);
-  const text = useRef(""); // latest text, for the copy button
   const pending = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const chain = useRef<Promise<void>>(Promise.resolve());
@@ -26,7 +24,7 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
     if (!entryId) return;
     fetch(`/api/entries/${entryId}`)
       .then((r) => r.json())
-      .then((d) => (d.entry ? setInitial((text.current = d.entry.content)) : setLoadError(d.error ?? "Couldn't load this entry")))
+      .then((d) => (d.entry ? setInitial(d.entry.content) : setLoadError(d.error ?? "Couldn't load this entry")))
       .catch(() => setLoadError("Couldn't load this entry"));
   }, [entryId]);
 
@@ -62,7 +60,6 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
 
   const onTextChange = useCallback(
     (value: string) => {
-      text.current = value;
       pending.current = value;
       clearTimeout(timer.current);
       timer.current = setTimeout(save, SAVE_DEBOUNCE_MS);
@@ -80,16 +77,22 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
   return (
     <>
       <Nav failed={failed} onSave={save} />
-      <main className={PAGE}>
+      {/* The text box is only as tall as the text: clicking the empty page puts the cursor back. */}
+      <main
+        className={`${PAGE} cursor-text`}
+        onMouseDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          const ta = e.currentTarget.querySelector("textarea");
+          if (!ta) return;
+          e.preventDefault();
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+        }}
+      >
         {loadError ? (
           <p className="text-lg text-muted">{loadError}</p>
         ) : initial !== null ? (
-          <>
-            <div className="mb-6">
-              <CopyButton getText={() => text.current} />
-            </div>
-            <Editor initialText={initial} onTextChange={onTextChange} />
-          </>
+          <Editor initialText={initial} onTextChange={onTextChange} />
         ) : null}
       </main>
     </>

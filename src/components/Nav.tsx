@@ -8,10 +8,17 @@ import { Kbd } from "@/components/ui/kbd";
 // ⌥ + letter: never clashes with browser shortcuts or typing. Matched on
 // e.code so it works on any keyboard layout (⌥ turns letters into symbols).
 const LINKS = [
-  { href: "/write", label: "Write", key: "W" },
+  { href: "/write", label: "New Entry", key: "W" },
   { href: "/entries", label: "Entries", key: "E" },
   { href: "/profile", label: "Profile", key: "P" },
 ];
+
+// An opened entry (/write/<id>) belongs to Entries; only a blank /write is "New Entry".
+function isActive(path: string, href: string) {
+  if (href === "/write") return path === "/write";
+  if (href === "/entries") return path === "/entries" || path.startsWith("/write/");
+  return path === href || path.startsWith(`${href}/`);
+}
 
 type Props = {
   // Saving is silent. Only a failed save shows up: a ⌘ S key that retries.
@@ -42,29 +49,30 @@ export default function Nav({ failed = false, onSave }: Props) {
   }, [router, onSave]);
 
   return (
-    <nav className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-start justify-between px-6 py-5 text-xs">
-      <span className="pointer-events-auto">
-        {failed && (
-          <button type="button" onClick={onSave} title="Not saved. Press ⌘ S to retry." aria-label="Not saved. Retry">
-            <Kbd className="text-foreground!">⌘ S</Kbd>
-          </button>
-        )}
-      </span>
-      <div className="pointer-events-auto flex flex-col items-end gap-2">
-        {LINKS.map(({ href, label, key }) => {
-          const active = path === href || path.startsWith(`${href}/`);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-2 transition-colors ${active ? "text-foreground" : "text-muted hover:text-foreground"}`}
-            >
-              {label}
-              <Kbd>⌥ {key}</Kbd>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+    <>
+      {failed && (
+        <button
+          type="button"
+          onClick={onSave}
+          title="Not saved. Press ⌘ S to retry."
+          aria-label="Not saved. Retry"
+          className="fixed top-5 left-6 z-10"
+        >
+          <Kbd className="text-foreground!">⌘ S</Kbd>
+        </button>
+      )}
+      {/* Center left, same text size as the writing; ⌥ W/E/P still work. Hidden where it would overlap the text. */}
+      <nav className="fixed top-1/2 left-8 z-10 hidden -translate-y-1/2 flex-col gap-3 text-lg lg:flex">
+        {LINKS.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            className={`transition-colors ${isActive(path, href) ? "text-foreground" : "text-muted hover:text-foreground"}`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }

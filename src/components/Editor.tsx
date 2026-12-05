@@ -222,7 +222,7 @@ export default function Editor({
           const ta = e.currentTarget;
           if (visible && (ta.selectionStart !== anchor || ta.selectionEnd !== anchor)) clear();
         }}
-        className={`${TEXT} relative block min-h-[50vh] resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted`}
+        className={`${TEXT} relative block resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted`}
       />
 
       {/* Mirror of the text up to the caret, followed by the selected suggestion as
