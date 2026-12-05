@@ -4,7 +4,7 @@ import { Copy, ExternalLink, MoreHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Nav from "@/components/Nav";
+import { EntriesSkeleton } from "@/components/Loading";
 import { ICON_BUTTON, PAGE } from "@/components/layout";
 import { copyText } from "@/lib/clipboard";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
@@ -66,10 +66,10 @@ export default function EntriesList() {
 
   return (
     <>
-      <Nav />
       <main className={`${PAGE} text-lg leading-7 ${fits ? "py-0!" : ""}`}>
         {error && <p className="text-muted">{error}</p>}
         {entries?.length === 0 && <p className="text-muted">Nothing saved yet. Everything you write is saved automatically.</p>}
+        {!entries && !error && <EntriesSkeleton />}
 
         <ul ref={list} className="flex flex-col gap-8">
           {entries?.map((entry) => (

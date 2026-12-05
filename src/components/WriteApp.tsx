@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Editor from "@/components/Editor";
-import Nav from "@/components/Nav";
+import { TextSkeleton } from "@/components/Loading";
+import { useNav } from "@/components/navState";
 import { PAGE } from "@/components/layout";
 import { focusEnd } from "@/components/markdown";
 
@@ -103,9 +104,10 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
     if (window.location.pathname !== "/write") window.history.replaceState(null, "", "/write");
   }, [save]);
 
+  useNav({ failed, onSave: save, onNewEntry: newEntry });
+
   return (
     <>
-      <Nav failed={failed} onSave={save} onNewEntry={newEntry} />
       {/* The text box is only as tall as the text: clicking the empty page puts the cursor back. */}
       <main
         className={`${PAGE} cursor-text`}
@@ -119,7 +121,9 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
           <p className="text-lg text-muted">{loadError}</p>
         ) : initial !== null ? (
           <Editor key={draft} initialText={initial} onTextChange={onTextChange} />
-        ) : null}
+        ) : (
+          <TextSkeleton />
+        )}
       </main>
     </>
   );
