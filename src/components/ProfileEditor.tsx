@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Nav from "@/components/Nav";
+import { TextSkeleton } from "@/components/Loading";
+import { useNav } from "@/components/navState";
 import { EDITOR, PAGE } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
 
 const SAVE_DEBOUNCE_MS = 600;
+// ⌘ S from the nav: the editor below listens for this.
+const saveContext = () => window.dispatchEvent(new Event("context:save"));
 
 // The writer profile ("Context") as live-preview markdown. Edits autosave (clearing
 // it all deletes the profile); the model keeps rewriting it in the background as you write.
@@ -21,13 +24,12 @@ export default function ProfileEditor() {
       .catch((e) => console.warn("[profile] load", e));
   }, []);
 
+  useNav({ failed, onSave: saveContext });
+
   return (
-    <>
-      <Nav failed={failed} onSave={() => window.dispatchEvent(new Event("context:save"))} />
-      <main className={PAGE}>
-        {markdown !== null && <ContextText initial={markdown} onFailedChange={setFailed} />}
-      </main>
-    </>
+    <main className={PAGE}>
+      {markdown !== null ? <ContextText initial={markdown} onFailedChange={setFailed} /> : <TextSkeleton heading />}
+    </main>
   );
 }
 
