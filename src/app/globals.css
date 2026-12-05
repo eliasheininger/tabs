@@ -158,3 +158,29 @@ body {
     animation-duration: 1ms;
   }
 }
+
+/* Landing page (src/components/landing). */
+.caret-blink {
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* Opening animation (src/components/landing/Intro.tsx): hidden until it plays. */
+.intro-pending [data-intro] {
+  opacity: 0;
+}
+.intro-pending .caret-blink {
+  animation: none;
+}
+/* The band the product window rises out of: a Baroque ceiling painting (public/ceiling.jpg, Unsplash). */
+.landing-band {
+  background: url("/ceiling.jpg") center / cover no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret-blink {
+    animation: none;
+  }
+}

@@ -23,4 +23,4 @@ export function autosize(ta: HTMLTextAreaElement) {
 
 // Small outline icon button (shadcn-style): light grey border, grey icon, darker on hover.
 export const ICON_BUTTON =
-  "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
+  "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.94]";

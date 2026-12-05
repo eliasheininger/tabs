@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import ScrollFades from "@/components/ScrollFades";
 import ThemeProvider from "@/components/ThemeProvider";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -30,7 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col overflow-x-clip font-sans">
         <ThemeProvider>
           {children}
-          <ScrollFades />
+          {/* Reads the pathname, which /write/[id] only knows at request time. */}
+          <Suspense fallback={null}>
+            <ScrollFades />
+          </Suspense>
           <ThemeToggle />
         </ThemeProvider>
       </body>
