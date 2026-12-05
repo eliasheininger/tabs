@@ -1,18 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Nav from "@/components/Nav";
-import { PAGE, TEXT, autosize } from "@/components/layout";
+import { EDITOR, PAGE } from "@/components/layout";
+import { useMarkdownEditor } from "@/components/markdown";
 
 const SAVE_DEBOUNCE_MS = 600;
 
-// The writer profile as raw, editable markdown. Edits autosave (clearing it all
-// deletes the profile); the model keeps rewriting it in the background as you write.
+// The writer profile ("Context") as live-preview markdown. Edits autosave (clearing
+// it all deletes the profile); the model keeps rewriting it in the background as you write.
 export default function ProfileEditor() {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [markdown, setMarkdown] = useState<string | null>(null);
-  const latest = useRef<string | null>(null); // unsaved edit, if any
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -23,9 +21,19 @@ export default function ProfileEditor() {
       .catch((e) => console.warn("[profile] load", e));
   }, []);
 
-  useLayoutEffect(() => {
-    if (ref.current) autosize(ref.current);
-  }, [markdown]);
+  return (
+    <>
+      <Nav failed={failed} onSave={() => window.dispatchEvent(new Event("context:save"))} />
+      <main className={PAGE}>
+        {markdown !== null && <ContextText initial={markdown} onFailedChange={setFailed} />}
+      </main>
+    </>
+  );
+}
+
+function ContextText({ initial, onFailedChange }: { initial: string; onFailedChange: (failed: boolean) => void }) {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const latest = useRef<string | null>(null); // unsaved edit, if any
 
   const save = useCallback(async () => {
     clearTimeout(timer.current);
@@ -33,34 +41,27 @@ export default function ProfileEditor() {
     if (value === null) return;
     latest.current = null;
     const res = await fetch("/api/profile", { method: "PUT", body: JSON.stringify({ markdown: value }) }).catch(() => null);
-    if (res?.ok) return setFailed(false);
+    if (res?.ok) return onFailedChange(false);
     latest.current ??= value; // keep it for the retry
-    setFailed(true);
-  }, []);
+    onFailedChange(true);
+  }, [onFailedChange]);
 
-  function edit(value: string) {
-    setMarkdown(value);
-    latest.current = value;
-    clearTimeout(timer.current);
-    timer.current = setTimeout(save, SAVE_DEBOUNCE_MS);
-  }
+  // ⌘ S from the nav.
+  useEffect(() => {
+    window.addEventListener("context:save", save);
+    return () => window.removeEventListener("context:save", save);
+  }, [save]);
 
-  return (
-    <>
-      <Nav failed={failed} onSave={save} />
-      <main className={PAGE}>
-        {markdown !== null && (
-          <textarea
-            ref={ref}
-            value={markdown}
-            onChange={(e) => edit(e.target.value)}
-            spellCheck={false}
-            rows={1}
-            placeholder="Nothing yet. It builds itself as you write."
-            className={`${TEXT} block resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted`}
-          />
-        )}
-      </main>
-    </>
-  );
+  const { parent } = useMarkdownEditor({
+    initial,
+    placeholder: "Nothing yet. It builds itself as you write.",
+    onUpdate: (u) => {
+      if (!u.docChanged) return;
+      latest.current = u.state.doc.toString();
+      clearTimeout(timer.current);
+      timer.current = setTimeout(save, SAVE_DEBOUNCE_MS);
+    },
+  });
+
+  return <div ref={parent} className={EDITOR} />;
 }

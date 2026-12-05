@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Editor from "@/components/Editor";
 import Nav from "@/components/Nav";
 import { PAGE } from "@/components/layout";
+import { focusEnd } from "@/components/markdown";
 
 const SAVE_DEBOUNCE_MS = 800;
 
@@ -82,11 +83,8 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
         className={`${PAGE} cursor-text`}
         onMouseDown={(e) => {
           if (e.target !== e.currentTarget) return;
-          const ta = e.currentTarget.querySelector("textarea");
-          if (!ta) return;
           e.preventDefault();
-          ta.focus();
-          ta.setSelectionRange(ta.value.length, ta.value.length);
+          focusEnd(e.currentTarget);
         }}
       >
         {loadError ? (

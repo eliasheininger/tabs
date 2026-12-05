@@ -1,10 +1,11 @@
+import { plainLine, plainText } from "@/lib/plain";
 import { db, titleFrom } from "@/lib/supabase";
 
-// The text after the title line, flattened to one paragraph for the list.
+// The text after the title line, as one plain paragraph (no markdown) for the list.
 function previewFrom(content: string): string {
   const lines = content.split("\n");
-  const first = lines.findIndex((l) => l.trim());
-  const rest = lines.slice(first + 1).join(" ").replace(/\s+/g, " ").trim();
+  const first = lines.findIndex((l) => plainLine(l));
+  const rest = plainText(lines.slice(first + 1).join("\n"));
   return rest.length > 240 ? `${rest.slice(0, 239)}…` : rest;
 }
 
@@ -16,7 +17,12 @@ export async function GET() {
     .order("updated_at", { ascending: false })
     .limit(200);
   if (error) return Response.json({ error: error.message }, { status: 500 });
-  const entries = data.map(({ content, ...e }) => ({ ...e, preview: previewFrom(content ?? "") }));
+  // Titles come from the content, so older rows (saved with "# ") read cleanly too.
+  const entries = data.map(({ content, ...e }) => ({
+    ...e,
+    title: titleFrom(content ?? ""),
+    preview: previewFrom(content ?? ""),
+  }));
   return Response.json({ entries });
 }
 

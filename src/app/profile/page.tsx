@@ -1,5 +1,6 @@
-import ProfileEditor from "@/components/ProfileEditor";
+import { permanentRedirect } from "next/navigation";
 
+// Old address of the Context page.
 export default function ProfilePage() {
-  return <ProfileEditor />;
+  permanentRedirect("/context");
 }

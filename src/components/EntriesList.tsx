@@ -3,7 +3,7 @@
 import { Copy, ExternalLink, MoreHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Nav from "@/components/Nav";
 import { ICON_BUTTON, PAGE } from "@/components/layout";
 import { copyText } from "@/lib/clipboard";
@@ -21,6 +21,23 @@ export default function EntriesList() {
   const router = useRouter();
   const [entries, setEntries] = useState<EntrySummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The list fits on screen without the fade padding: drop it so the page doesn't scroll.
+  const list = useRef<HTMLUListElement>(null);
+  const [fits, setFits] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const check = () => setFits(el.getBoundingClientRect().height <= window.innerHeight);
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    window.addEventListener("resize", check);
+    check();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, []);
   // Full text per entry, loaded when its menu opens so Copy is instant.
   const texts = useRef(new Map<string, Promise<string>>());
 
@@ -50,11 +67,11 @@ export default function EntriesList() {
   return (
     <>
       <Nav />
-      <main className={`${PAGE} text-lg leading-7`}>
+      <main className={`${PAGE} text-lg leading-7 ${fits ? "py-0!" : ""}`}>
         {error && <p className="text-muted">{error}</p>}
         {entries?.length === 0 && <p className="text-muted">Nothing saved yet. Everything you write is saved automatically.</p>}
 
-        <ul className="flex flex-col gap-8">
+        <ul ref={list} className="flex flex-col gap-8">
           {entries?.map((entry) => (
             <li key={entry.id} className="group flex items-start gap-4">
               {/* Title, then the rest of the entry as a muted two-line preview. */}
