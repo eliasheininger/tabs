@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbfbfa;
+  --foreground: #1a1a1a;
+  --muted: #9a9a96;
+  /* coss ui tokens (src/components/ui/menu.tsx) */
+  --popover: var(--background); /* menus sit flush with the page */
+  --accent: rgb(26 26 26 / 0.06);
+  --border: rgb(26 26 26 / 0.1);
+  --destructive-foreground: var(--color-red-700);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-popover: var(--popover);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-destructive-foreground: var(--destructive-foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #111110;
+    --foreground: #ececea;
+    --muted: #6b6b67;
+    --accent: rgb(236 236 234 / 0.08);
+    --border: rgb(236 236 234 / 0.1);
+    --destructive-foreground: var(--color-red-400);
+  }
+}
+
+@layer base {
+  /* A bare `border` (as coss ui uses) gets the theme border color. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

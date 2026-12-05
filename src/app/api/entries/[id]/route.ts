@@ -1,0 +1,32 @@
+import { db, titleFrom } from "@/lib/supabase";
+
+export async function GET(_request: Request, ctx: RouteContext<"/api/entries/[id]">) {
+  const { id } = await ctx.params;
+  const { data, error } = await db().from("entries").select("*").eq("id", id).maybeSingle();
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (!data) return Response.json({ error: "Entry not found" }, { status: 404 });
+  return Response.json({ entry: data });
+}
+
+export async function PATCH(request: Request, ctx: RouteContext<"/api/entries/[id]">) {
+  const { id } = await ctx.params;
+  const { content } = await request.json();
+  if (typeof content !== "string") {
+    return Response.json({ error: "`content` must be a string" }, { status: 400 });
+  }
+  const { data, error } = await db()
+    .from("entries")
+    .update({ content, title: titleFrom(content) })
+    .eq("id", id)
+    .select("id, title, updated_at")
+    .single();
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json({ entry: data });
+}
+
+export async function DELETE(_request: Request, ctx: RouteContext<"/api/entries/[id]">) {
+  const { id } = await ctx.params;
+  const { error } = await db().from("entries").delete().eq("id", id);
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return new Response(null, { status: 204 });
+}
