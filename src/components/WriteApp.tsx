@@ -10,23 +10,29 @@ const SAVE_DEBOUNCE_MS = 800;
 
 
 // Editor + autosave to Supabase. Without an entryId it starts a new entry and
-// creates it on the first save (the URL then becomes /write/<id>).
+// creates it on the first save (the URL then becomes /write/<id>). "New Entry" saves
+// the open entry and starts a blank one in place.
 export default function WriteApp({ entryId }: { entryId?: string }) {
   const [initial, setInitial] = useState<string | null>(entryId ? null : "");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [draft, setDraft] = useState(0); // bumps on "New Entry" to remount a blank editor
 
-  const id = useRef(entryId);
+  // The entry being written. Each save holds on to its own entry, so a save still
+  // running after "New Entry" finishes the old one instead of the blank one.
+  const entry = useRef<{ id?: string }>({ id: entryId });
   const pending = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const chain = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     if (!entryId) return;
+    const loading = entry.current;
+    const still = () => entry.current === loading; // not replaced by "New Entry" meanwhile
     fetch(`/api/entries/${entryId}`)
       .then((r) => r.json())
-      .then((d) => (d.entry ? setInitial(d.entry.content) : setLoadError(d.error ?? "Couldn't load this entry")))
-      .catch(() => setLoadError("Couldn't load this entry"));
+      .then((d) => still() && (d.entry ? setInitial(d.entry.content) : setLoadError(d.error ?? "Couldn't load this entry")))
+      .catch(() => still() && setLoadError("Couldn't load this entry"));
   }, [entryId]);
 
   // Saves run one after another, so the first save's create always finishes first.
@@ -35,28 +41,37 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
     const content = pending.current;
     if (content === null) return;
     pending.current = null;
+    const target = entry.current;
 
-    chain.current = chain.current.then(async () => {
-      if (!id.current && !content.trim()) return; // don't create empty entries
+    const attempt = async (tries: number): Promise<void> => {
+      if (!target.id && !content.trim()) return; // don't create empty entries
+      const current = () => target === entry.current;
       try {
         const body = JSON.stringify({ content });
         const keepalive = body.length < 60_000; // lets the last save finish when the tab closes
-        const res = id.current
-          ? await fetch(`/api/entries/${id.current}`, { method: "PATCH", body, keepalive })
+        const res = target.id
+          ? await fetch(`/api/entries/${target.id}`, { method: "PATCH", body, keepalive })
           : await fetch("/api/entries", { method: "POST", body, keepalive });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? res.statusText);
-        if (!id.current) {
-          id.current = data.entry.id;
-          window.history.replaceState(null, "", `/write/${data.entry.id}`);
+        if (!target.id) {
+          target.id = data.entry.id;
+          if (current()) window.history.replaceState(null, "", `/write/${data.entry.id}`);
         }
-        setFailed(false);
+        if (current()) setFailed(false);
       } catch (e) {
         console.warn("[save]", e);
-        pending.current ??= content; // retry with the next change
-        setFailed(true);
+        if (current()) {
+          pending.current ??= content; // retry with the next change
+          setFailed(true);
+        } else if (tries > 0) {
+          // A left-behind entry gets no "next change": retry it here.
+          await new Promise((r) => setTimeout(r, 2000));
+          return attempt(tries - 1);
+        }
       }
-    });
+    };
+    chain.current = chain.current.then(() => attempt(3));
   }, []);
 
   const onTextChange = useCallback(
@@ -75,9 +90,22 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
     return () => document.removeEventListener("visibilitychange", flush);
   }, [save]);
 
+  // Save what's open (it's in Entries from now on) and start over on a blank page.
+  const newEntry = useCallback(() => {
+    save();
+    entry.current = {};
+    pending.current = null;
+    setInitial("");
+    setLoadError(null);
+    setFailed(false);
+    setDraft((n) => n + 1);
+    // Replace, not push: going back to the old URL would keep showing this blank page.
+    if (window.location.pathname !== "/write") window.history.replaceState(null, "", "/write");
+  }, [save]);
+
   return (
     <>
-      <Nav failed={failed} onSave={save} />
+      <Nav failed={failed} onSave={save} onNewEntry={newEntry} />
       {/* The text box is only as tall as the text: clicking the empty page puts the cursor back. */}
       <main
         className={`${PAGE} cursor-text`}
@@ -90,7 +118,7 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
         {loadError ? (
           <p className="text-lg text-muted">{loadError}</p>
         ) : initial !== null ? (
-          <Editor initialText={initial} onTextChange={onTextChange} />
+          <Editor key={draft} initialText={initial} onTextChange={onTextChange} />
         ) : null}
       </main>
     </>

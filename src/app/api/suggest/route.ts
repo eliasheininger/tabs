@@ -1,4 +1,4 @@
-import { readProfile } from "@/lib/profile";
+import { readProfileCached } from "@/lib/profile";
 import { suggest } from "@/lib/suggest";
 
 export async function POST(request: Request) {
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     const suggestions = await suggest({
       before,
       after: typeof after === "string" ? after : "",
-      profile: await readProfile().catch(() => ""), // suggestions still work without it
+      profile: await readProfileCached().catch(() => ""), // suggestions still work without it
       // Keep the prompt small (latency): only the most recent skipped ones.
       exclude: Array.isArray(exclude) ? exclude.filter((e) => typeof e === "string").slice(-15) : [],
       signal: request.signal,

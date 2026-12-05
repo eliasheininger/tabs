@@ -6,6 +6,7 @@ import { chat } from "./openrouter";
 // Latency matters most here: gpt-oss-120b on Cerebras/Groq answers in ~0.5s (Haiku ~1.2s).
 const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-oss-120b";
 const PROVIDERS = (process.env.OPENROUTER_PROVIDERS ?? "cerebras,groq").split(",").filter(Boolean);
+// "none" for models that don't reason (Llama, Qwen instruct…): no reasoning parameter is sent.
 const REASONING_EFFORT = process.env.OPENROUTER_REASONING_EFFORT || "low";
 const COUNT = 5;
 
@@ -72,7 +73,7 @@ The profile tells you HOW the writer writes (voice, tone, name, spellings), neve
   const content = await chat({
     model: MODEL,
     maxTokens: 2000,
-    reasoningEffort: REASONING_EFFORT,
+    reasoningEffort: REASONING_EFFORT === "none" ? undefined : REASONING_EFFORT,
     providers: PROVIDERS,
     signal,
     messages: [
