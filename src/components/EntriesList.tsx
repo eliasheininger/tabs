@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EntriesSkeleton } from "@/components/Loading";
 import { ICON_BUTTON, PAGE } from "@/components/layout";
+import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 
@@ -50,6 +51,7 @@ export default function EntriesList() {
   async function copy(id: string) {
     const ok = await load(id).then(copyText).catch(() => false);
     if (!ok) console.warn("[copy] failed");
+    else track("entry_copied");
   }
 
   useEffect(() => {
@@ -62,7 +64,9 @@ export default function EntriesList() {
   async function remove(id: string) {
     if (!window.confirm("Delete this entry? This can't be undone.")) return;
     const res = await fetch(`/api/entries/${id}`, { method: "DELETE" });
-    if (res.ok) setEntries((list) => list?.filter((e) => e.id !== id) ?? null);
+    if (!res.ok) return;
+    setEntries((list) => list?.filter((e) => e.id !== id) ?? null);
+    track("entry_deleted");
   }
 
   return (

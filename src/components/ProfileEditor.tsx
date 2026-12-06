@@ -5,6 +5,7 @@ import { TextSkeleton } from "@/components/Loading";
 import { useNav } from "@/components/navState";
 import { EDITOR, PAGE } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
+import { track } from "@/lib/analytics";
 
 const SAVE_DEBOUNCE_MS = 600;
 // ⌘ S from the nav: the editor below listens for this.
@@ -43,7 +44,10 @@ function ContextText({ initial, onFailedChange }: { initial: string; onFailedCha
     if (value === null) return;
     latest.current = null;
     const res = await fetch("/api/profile", { method: "PUT", body: JSON.stringify({ markdown: value }) }).catch(() => null);
-    if (res?.ok) return onFailedChange(false);
+    if (res?.ok) {
+      track(value.trim() ? "context_edited" : "context_cleared");
+      return onFailedChange(false);
+    }
     latest.current ??= value; // keep it for the retry
     onFailedChange(true);
   }, [onFailedChange]);

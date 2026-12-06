@@ -6,6 +6,7 @@ import { TextSkeleton } from "@/components/Loading";
 import { useNav } from "@/components/navState";
 import { PAGE } from "@/components/layout";
 import { focusEnd } from "@/components/markdown";
+import { track } from "@/lib/analytics";
 
 const SAVE_DEBOUNCE_MS = 800;
 
@@ -57,6 +58,7 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
         if (!res.ok) throw new Error(data.error ?? res.statusText);
         if (!target.id) {
           target.id = data.entry.id;
+          track("entry_created");
           if (current()) window.history.replaceState(null, "", `/write/${data.entry.id}`);
         }
         if (current()) setFailed(false);

@@ -12,7 +12,7 @@ export function Header() {
       <Link href="/" aria-label="Home" className="flex items-center">
         <Mark className="h-5 w-auto" />
       </Link>
-      <Link href="/write" className={`${CTA} px-4! py-2! text-sm!`}>
+      <Link href="/write" data-attr="start-writing-header" className={`${CTA} px-4! py-2! text-sm!`}>
         Start writing
       </Link>
     </header>
@@ -34,7 +34,7 @@ export default function Hero() {
         Press Tab to finish your sentence. It learns from everything you write and keep, so the suggestions sound more
         like you every day.
       </p>
-      <Link data-intro="fade" href="/write" className={`${CTA} mt-10`}>
+      <Link data-intro="fade" data-attr="start-writing-hero" href="/write" className={`${CTA} mt-10`}>
         Start writing
       </Link>
     </section>

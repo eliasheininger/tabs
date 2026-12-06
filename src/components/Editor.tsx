@@ -7,6 +7,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { EDITOR } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
 import TouchKeys, { useTouch } from "@/components/TouchBar";
+import { track } from "@/lib/analytics";
 
 const DEBOUNCE_MS = 200; // pause before asking; in-flight requests are cancelled as you type
 // Writer profile updates: after this much idle time, once enough has changed.
@@ -19,7 +20,9 @@ const MAX_SUGGESTIONS = 50;
 // Accepted text fades from ghost grey up to full black over this long (see .accept-ink).
 const ACCEPT_FADE_MS = 550;
 
-type Keys = { tab: () => boolean; move: (delta: number) => boolean; escape: () => boolean };
+// How a suggestion was taken or dropped, for analytics.
+type Via = "key" | "tap" | "button";
+type Keys = { tab: (via?: Via) => boolean; move: (delta: number) => boolean; escape: (via?: Via) => boolean };
 
 type Ghost = { pos: number; text: string; dir: "up" | "down" | null; key: string };
 
@@ -184,6 +187,7 @@ export default function Editor({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? res.statusText);
+      track("profile_updated", { accepted: accepted.length, dismissed: dismissed.length });
     } catch (e) {
       // Put the feedback back so the next sync retries it.
       feedback.current.accepted.unshift(...accepted);
@@ -321,7 +325,7 @@ export default function Editor({
   useEffect(() => {
     const visible = suggestions.length > 0;
     keys.current = {
-      tab: () => {
+      tab: (via = "key") => {
         // Never lose focus to Tab in a writing app.
         const v = viewRef.current;
         const suggestion = suggestions[selected];
@@ -335,6 +339,7 @@ export default function Editor({
           scrollIntoView: true,
         });
         feedback.current.accepted.push(suggestion);
+        track("suggestion_accepted", { via, words: suggestion.trim().split(/\s+/).length, choice: selected + 1 });
         setTimeout(() => viewRef.current?.dispatch({ effects: setFlash.of(null) }), ACCEPT_FADE_MS);
         return true;
       },
@@ -348,8 +353,9 @@ export default function Editor({
         if (seen.current.size >= n - 1) loadMore();
         return true;
       },
-      escape: () => {
+      escape: (via = "key") => {
         if (!visible) return false;
+        track("suggestion_dismissed", { via });
         feedback.current.dismissed.push(suggestions[selected]);
         clear();
         return true;
@@ -361,7 +367,7 @@ export default function Editor({
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const accept = () => keys.current.tab();
+    const accept = () => keys.current.tab("tap");
     el.addEventListener(ACCEPT_EVENT, accept);
     return () => el.removeEventListener(ACCEPT_EVENT, accept);
   }, []);
@@ -378,8 +384,8 @@ export default function Editor({
           <TouchKeys
             onPrev={() => keys.current.move(-1)}
             onNext={() => keys.current.move(1)}
-            onAccept={() => keys.current.tab()}
-            onDismiss={() => keys.current.escape()}
+            onAccept={() => keys.current.tab("button")}
+            onDismiss={() => keys.current.escape("button")}
           />
         ) : (
           <KeyHints />

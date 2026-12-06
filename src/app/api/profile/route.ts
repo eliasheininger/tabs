@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { readProfile, resetProfile, updateProfile, writeProfile } from "@/lib/profile";
+import { rateLimit, tooLarge } from "@/lib/ratelimit";
 
 // Current profile as markdown.
 export async function GET() {
@@ -11,6 +12,8 @@ export async function GET() {
 
 // Fold new writing + suggestion feedback into the profile.
 export async function POST(request: Request) {
+  const limited = rateLimit(request, "profile");
+  if (limited) return limited;
   const { text, accepted, dismissed } = await request.json();
   if (typeof text !== "string") {
     return Response.json({ error: "`text` must be a string" }, { status: 400 });
@@ -31,10 +34,14 @@ export async function POST(request: Request) {
 
 // Save a hand-edited profile as-is. Clearing all the text deletes it.
 export async function PUT(request: Request) {
+  const limited = rateLimit(request, "write");
+  if (limited) return limited;
   const { markdown } = await request.json();
   if (typeof markdown !== "string") {
     return Response.json({ error: "`markdown` must be a string" }, { status: 400 });
   }
+  const big = tooLarge(markdown, 20_000);
+  if (big) return big;
   await (markdown.trim() ? writeProfile(markdown) : resetProfile());
   return new Response(null, { status: 204 });
 }
