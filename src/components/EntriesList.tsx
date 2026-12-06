@@ -22,6 +22,7 @@ export default function EntriesList() {
   const [entries, setEntries] = useState<EntrySummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // The list fits on screen without the fade padding: drop it so the page doesn't scroll.
+  // Only on wide screens: below lg the nav sits in that top padding and needs it.
   const list = useRef<HTMLUListElement>(null);
   const [fits, setFits] = useState(false);
 
@@ -66,7 +67,7 @@ export default function EntriesList() {
 
   return (
     <>
-      <main className={`${PAGE} text-lg leading-7 ${fits ? "py-0!" : ""}`}>
+      <main className={`${PAGE} text-lg leading-7 ${fits ? "lg:py-0!" : ""}`}>
         {error && <p className="text-muted">{error}</p>}
         {entries?.length === 0 && <p className="text-muted">Nothing saved yet. Everything you write is saved automatically.</p>}
         {!entries && !error && <EntriesSkeleton />}
