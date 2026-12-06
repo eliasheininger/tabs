@@ -29,7 +29,7 @@ export async function chat({
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
-      "X-Title": "Ghostwriter",
+      "X-Title": "Tabs",
     },
     body: JSON.stringify({
       model,

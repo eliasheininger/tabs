@@ -6,7 +6,7 @@ type ProgressiveBlurProps = {
   position?: "top" | "bottom";
   height?: string;
   blurAmount?: string;
-  /** How far in from the edge the overlay stays fully solid before fading (Ghostwriter addition). */
+  /** How far in from the edge the overlay stays fully solid before fading (Tabs addition). */
   solidUntil?: string;
 };
 

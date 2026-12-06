@@ -1,4 +1,4 @@
-# Ghostwriter
+# Tabs
 
 Minimal writing interface with old-Cursor-style tab-to-accept suggestions, powered by a context layer that learns from everything you write and build.
 
