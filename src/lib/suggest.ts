@@ -101,7 +101,7 @@ export function relevantProfile(profile: string, text: string, partial = ""): st
   const own = new Set((about.match(/[\p{Lu}][\p{L}'’-]{2,}/gu) ?? []).map((w) => w.toLowerCase()));
   // Names in a line: capitalized words, except a plain first word ("Shares a …"), but
   // including a labelled one ("Sarah: …"). A line counts if the text uses one of them,
-  // or the word being typed is the start of one ("Heini" → "Heininger").
+  // or the word being typed is the start of one ("Marg" → "Margarethe").
   const mentioned = (line: string) => {
     const words = line.replace(/^\s*[-*]\s*/, "").match(/[\p{Lu}][\p{L}\p{N}'’-]{2,}:?/gu) ?? [];
     const body = line.replace(/^\s*[-*]\s*/, "");
@@ -186,7 +186,7 @@ function parseSuggestions(content: string, before: string, partial: string): str
 // Turn a suggestion into the exact text to insert at the cursor, with correct spacing.
 export function attach(s: string, before: string, partial: string): string {
   // The model sometimes repeats words from right before the cursor, up to the whole
-  // sentence ("Hi I'm Elias" → "Hi I'm Elias and I wanted…"). Drop that first.
+  // sentence ("Hi I'm Sam" → "Hi I'm Sam and I wanted…"). Drop that first.
   const stripped = stripRepeat(before, s);
   if (stripped !== s) return stripped ? join(before, stripped) : "";
   if (!s) return "";
@@ -199,14 +199,14 @@ export function attach(s: string, before: string, partial: string): string {
 }
 
 // A space between the text and the suggestion, unless one is there already or the
-// suggestion starts with punctuation ("Elias" + ", thanks").
+// suggestion starts with punctuation ("Sam" + ", thanks").
 function join(before: string, s: string): string {
   if (!before || /\s$/.test(before)) return s;
   return /^[.,!?;:)\]}'"’”…]/.test(s) ? s : " " + s;
 }
 
-// Drop words the model repeated from right before the cursor ("…Thanks, Elias " + "Elias Carter"),
-// keeping punctuation it added to the last repeated word ("Elias" + "Elias, thanks" → ", thanks").
+// Drop words the model repeated from right before the cursor ("…Thanks, Sam " + "Sam Carter"),
+// keeping punctuation it added to the last repeated word ("Sam" + "Sam, thanks" → ", thanks").
 function stripRepeat(before: string, s: string): string {
   const norm = (words: string[]) => words.join(" ").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "");
   const trailing = (word = "") => word.match(/[^\p{L}\p{N}]+$/u)?.[0] ?? "";

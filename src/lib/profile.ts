@@ -30,7 +30,7 @@ Rules:
 - Only record what the evidence supports. No guesses, no flattery, no generic advice.
 - Merge, don't append: keep what is still true, sharpen it with new evidence, drop what new evidence contradicts.
 - Concrete beats abstract: real names, projects, places, recurring phrases, language(s), typical sentence length, tone, punctuation habits.
-- "About the writer": the writer's own name, role, location and languages. Their name usually shows up in sign-offs ("Thanks, Elias", "Best, Elias") or introductions ("I'm Elias"). Record exactly what is written; never add a surname that wasn't written.
+- "About the writer": the writer's own name, role, location and languages. Their name usually shows up in sign-offs ("Thanks, Sam", "Best, Sam") or introductions ("I'm Sam"). Record exactly what is written; never add a surname that wasn't written.
 - "Spellings": a dictionary of names, brands, products and terms exactly as the writer spells and capitalizes them (e.g. "Ghostwriter", "Wispr Flow", "Jonas"). One per line, ready to copy.
 - "Phrasing and vocabulary": only short phrases the writer typed themselves, quoted. Accepted suggestions end up in the recent writing too; any text that matches an accepted suggestion was written by the autocomplete, not the writer, so never quote it here or anywhere else.
 - "Suggestion preferences" comes from accepted vs dismissed suggestions only. Describe the pattern in your own words (e.g. "prefers short, casual continuations", "accepts plain product descriptions"); never quote a suggestion. Leave it empty if there is no signal.
