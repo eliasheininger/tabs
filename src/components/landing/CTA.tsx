@@ -14,7 +14,7 @@ export default function CTA() {
     <section className="mx-auto w-full max-w-7xl px-6 pt-60 pb-60">
       <div className="relative flex h-[440px] items-center justify-center overflow-hidden rounded-xl bg-[url(/ceiling.jpg)] bg-cover bg-center px-6">
         <DotField />
-        <Link href="/write" className={`${BUTTON} relative bg-white! text-black! hover:bg-neutral-200!`}>
+        <Link href="/write" data-attr="start-writing-cta" className={`${BUTTON} relative bg-white! text-black! hover:bg-neutral-200!`}>
           Start writing
         </Link>
       </div>

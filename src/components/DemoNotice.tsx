@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { ICON_BUTTON } from "@/components/layout";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { track } from "@/lib/analytics";
 
 // The deployed site is a shared demo (src/lib/demo.ts). Like a cookie banner, this says
 // so once, bottom left, and stays closed after you dismiss it. Shown by the (app)
@@ -25,6 +26,7 @@ export default function DemoNotice() {
   function dismiss() {
     localStorage.setItem(KEY, "1");
     setClosed(true);
+    track("demo_notice_dismissed");
   }
 
   return (

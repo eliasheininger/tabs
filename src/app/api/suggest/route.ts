@@ -1,7 +1,10 @@
 import { readProfileCached } from "@/lib/profile";
+import { rateLimit } from "@/lib/ratelimit";
 import { suggest } from "@/lib/suggest";
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, "suggest");
+  if (limited) return limited;
   const { before, after, exclude } = await request.json();
   if (typeof before !== "string") {
     return Response.json({ error: "`before` must be a string" }, { status: 400 });

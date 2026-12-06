@@ -1,4 +1,5 @@
 import { plainLine, plainText } from "@/lib/plain";
+import { MAX_ENTRY, rateLimit, tooLarge } from "@/lib/ratelimit";
 import { db, ENTRIES_TABLE, titleFrom } from "@/lib/supabase";
 
 // The text after the title line, as one plain paragraph (no markdown) for the list.
@@ -28,8 +29,12 @@ export async function GET() {
 
 // Create an entry.
 export async function POST(request: Request) {
+  const limited = rateLimit(request, "write");
+  if (limited) return limited;
   const { content } = await request.json();
   const text = typeof content === "string" ? content : "";
+  const big = tooLarge(text, MAX_ENTRY);
+  if (big) return big;
   const { data, error } = await db()
     .from(ENTRIES_TABLE)
     .insert({ content: text, title: titleFrom(text) })
