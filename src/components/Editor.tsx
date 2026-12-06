@@ -373,7 +373,7 @@ export default function Editor({
     <div ref={box} className="relative w-full">
       <div ref={parent} className={EDITOR} />
       {/* Key hints under the line; on touch screens the same keys, tappable. */}
-      <div ref={hints} className={`absolute left-0 ${visible ? "" : "hidden"}`}>
+      <div ref={hints} className={`absolute ${touch ? "right-0" : "left-0"} ${visible ? "" : "hidden"}`}>
         {touch ? (
           <TouchKeys
             onPrev={() => keys.current.move(-1)}
