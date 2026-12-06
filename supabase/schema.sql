@@ -1,9 +1,9 @@
--- Ghostwriter tables. Run once in the Supabase SQL editor of your own project.
+-- Tabs tables. Run once in the Supabase SQL editor of your own project.
 -- The app talks to Supabase from the server with the secret key, so RLS is on with no
 -- policies: the public (anon) key can't read or write anything.
 --
--- entries / writer_profile are the default tables (the public demo on the deployed site).
--- For a second, private set, run this again with the names prefixed (e.g. private_entries,
+-- entries / writer_profile are the default tables.
+-- For a second set in the same project (e.g. a public demo next to your own writing), run this again with the names prefixed (e.g. private_entries,
 -- private_writer_profile) and set SUPABASE_TABLE_PREFIX=private_ in .env.local.
 
 create table public.entries (

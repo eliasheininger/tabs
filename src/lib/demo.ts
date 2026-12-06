@@ -1,9 +1,10 @@
 // The public demo: what the deployed site starts from, and what it's reset to every
 // night (/api/demo/reset, a Vercel cron). A made-up writer with a basic style, and a
 // few short entries left unfinished so a visitor can open one and keep writing.
-// It only ever touches the plain demo tables; your own data lives in private_* tables.
+// Only runs with DEMO_MODE=true, and only on the plain tables (no prefix), so it can never
+// wipe a self-hosted copy or a private_* table set.
 
-import { db, ENTRIES_TABLE, PROFILE_TABLE, titleFrom } from "./supabase";
+import { db, DEMO_MODE, ENTRIES_TABLE, PROFILE_TABLE, titleFrom } from "./supabase";
 
 export const DEMO_PROFILE = `# Writer profile
 
@@ -55,6 +56,7 @@ Most people who sign up never finish setting up their account. They`,
 
 /** Puts the demo back to its starting point: the profile above and only these entries. */
 export async function resetDemo(): Promise<void> {
+  if (!DEMO_MODE) throw new Error("Refusing to reset: DEMO_MODE isn't on, so this isn't the public demo.");
   if (ENTRIES_TABLE !== "entries" || PROFILE_TABLE !== "writer_profile") {
     throw new Error("Refusing to reset: SUPABASE_TABLE_PREFIX is set, so these aren't the demo tables.");
   }

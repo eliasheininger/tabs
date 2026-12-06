@@ -4,12 +4,15 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { plainLine } from "./plain";
 
-// Which tables to read and write. The public site uses the plain names: a shared demo
-// anyone can play with (`pnpm demo:reset` restores it). Set SUPABASE_TABLE_PREFIX=private_
-// in .env.local to use your own tables (private_entries, private_writer_profile) instead.
+// Which tables to read and write: entries and writer_profile by default. A prefix lets one
+// Supabase project hold two sets (e.g. SUPABASE_TABLE_PREFIX=private_ for private_entries
+// and private_writer_profile), so a public demo and your own writing can live side by side.
 const PREFIX = process.env.SUPABASE_TABLE_PREFIX ?? "";
 export const ENTRIES_TABLE = `${PREFIX}entries`;
 export const PROFILE_TABLE = `${PREFIX}writer_profile`;
+
+/** The deployment is the shared public demo (DEMO_MODE=true): demo notice, nightly reset. */
+export const DEMO_MODE = process.env.DEMO_MODE === "true";
 
 let client: SupabaseClient | undefined;
 
