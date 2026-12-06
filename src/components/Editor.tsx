@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { EDITOR } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
-import TouchBar, { useTouch } from "@/components/TouchBar";
+import TouchKeys, { useTouch } from "@/components/TouchBar";
 
 const DEBOUNCE_MS = 200; // pause before asking; in-flight requests are cancelled as you type
 // Writer profile updates: after this much idle time, once enough has changed.
@@ -372,19 +372,19 @@ export default function Editor({
   return (
     <div ref={box} className="relative w-full">
       <div ref={parent} className={EDITOR} />
-      {/* Keyboards get the key hints under the line; touch screens get the bar above the keyboard. */}
-      <div ref={hints} className={`absolute left-0 ${visible && !touch ? "" : "hidden"}`}>
-        <KeyHints />
+      {/* Key hints under the line; on touch screens the same keys, tappable. */}
+      <div ref={hints} className={`absolute left-0 ${visible ? "" : "hidden"}`}>
+        {touch ? (
+          <TouchKeys
+            onPrev={() => keys.current.move(-1)}
+            onNext={() => keys.current.move(1)}
+            onAccept={() => keys.current.tab()}
+            onDismiss={() => keys.current.escape()}
+          />
+        ) : (
+          <KeyHints />
+        )}
       </div>
-      {touch && (
-        <TouchBar
-          visible={visible}
-          onPrev={() => keys.current.move(-1)}
-          onNext={() => keys.current.move(1)}
-          onAccept={() => keys.current.tab()}
-          onDismiss={() => keys.current.escape()}
-        />
-      )}
 
       {error && (
         <p className="fixed bottom-4 left-4 max-w-md truncate text-xs text-muted" title={error}>
