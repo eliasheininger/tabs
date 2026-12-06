@@ -84,7 +84,7 @@ export default function EntriesList() {
               <Menu onOpenChange={(open) => open && load(entry.id).catch(() => {})}>
                 <MenuTrigger
                   aria-label="Entry options"
-                  className={`${ICON_BUTTON} opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-popup-open:bg-foreground/[0.06] data-popup-open:text-foreground data-popup-open:opacity-100`}
+                  className={`${ICON_BUTTON} opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-popup-open:bg-foreground/[0.06] data-popup-open:text-foreground data-popup-open:opacity-100`}
                 >
                   <MoreHorizontal className="size-4" />
                 </MenuTrigger>
