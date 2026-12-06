@@ -25,6 +25,10 @@
   --color-accent-foreground: var(--foreground);
   --color-border: var(--border);
   --color-destructive-foreground: var(--destructive-foreground);
+  /* shadcn Card (src/components/ui/card.tsx): flush with the page, muted text as elsewhere. */
+  --color-card: var(--background);
+  --color-card-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -189,5 +193,21 @@ body {
 @media (pointer: coarse) {
   .cm-ghost {
     cursor: pointer;
+  }
+}
+
+/* Demo notice (src/components/DemoNotice.tsx): rises in gently a moment after load. */
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.notice-in {
+  animation: notice-in 500ms var(--ease-smooth) 600ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice-in {
+    animation: none;
   }
 }

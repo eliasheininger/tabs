@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ghostwriter",
+  title: "Tabs",
   description: "A minimal writing surface with tab-to-accept suggestions that learn from you.",
 };
 

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DemoNotice from "@/components/DemoNotice";
 import Nav, { NavLinks } from "@/components/Nav";
 
 // Writing, Entries and Context share this layout, so the nav is part of the static
@@ -12,6 +13,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Nav />
       </Suspense>
       {children}
+      {/* The deployed site runs on the shared demo tables; your own setup sets a prefix. */}
+      {!process.env.SUPABASE_TABLE_PREFIX && <DemoNotice />}
     </>
   );
 }

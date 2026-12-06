@@ -493,7 +493,7 @@ export const useThemeToggle = ({
 
     if (typeof window === "undefined") return;
 
-    // Ghostwriter fix: go by the theme on screen. `theme` is "system" until the
+    // Tabs fix: go by the theme on screen. `theme` is "system" until the
     // first toggle, so the original flipped a light system theme to light again.
     const switchTheme = () => {
       setTheme(resolvedTheme === "dark" ? "light" : "dark");
