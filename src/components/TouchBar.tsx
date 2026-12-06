@@ -34,14 +34,28 @@ export default function TouchKeys({ onPrev, onNext, onAccept, onDismiss }: Props
     <div className="flex items-center gap-2">
       <Key label="Previous suggestion" onPress={onPrev}>↑</Key>
       <Key label="Next suggestion" onPress={onNext}>↓</Key>
-      <Key label="Accept suggestion" onPress={onAccept}>Accept</Key>
+      <Key label="Accept suggestion" onPress={onAccept} primary>Accept</Key>
       <Key label="Decline suggestion" onPress={onDismiss}>Decline</Key>
     </div>
   );
 }
 
-// A Kbd you can press: the desktop hint, a bit larger and in the text color.
-function Key({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+// A Kbd you can press: the desktop hint, a bit larger and in the text color. Accept,
+// the main action, is the one solid key (black on light, inverted in dark mode).
+function Key({
+  label,
+  onPress,
+  primary = false,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+  children: React.ReactNode;
+}) {
+  const color = primary
+    ? "bg-foreground! text-background! group-active:bg-foreground/80!"
+    : "text-foreground! group-active:bg-foreground/[0.12]";
   return (
     <button
       type="button"
@@ -52,7 +66,7 @@ function Key({ label, onPress, children }: { label: string; onPress: () => void;
       onClick={onPress}
       className="group"
     >
-      <Kbd className="h-8 min-w-8 px-2.5 text-sm text-foreground! transition-[background-color,scale] duration-150 group-active:scale-[0.94] group-active:bg-foreground/[0.12]">
+      <Kbd className={`h-8 min-w-8 px-2.5 text-sm transition-[background-color,scale] duration-150 group-active:scale-[0.94] ${color}`}>
         {children}
       </Kbd>
     </button>
