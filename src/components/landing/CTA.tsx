@@ -11,7 +11,7 @@ import { CTA as BUTTON } from "@/components/landing/Hero";
 export default function CTA() {
   return (
     // Top padding: about the gap above the features row (the empty half screen under the pinned section).
-    <section className="mx-auto w-full max-w-7xl px-6 pt-60 pb-60">
+    <section className="mx-auto w-full max-w-7xl px-6 pt-60 pb-24">
       <div className="relative flex h-[440px] items-center justify-center overflow-hidden rounded-xl bg-[url(/ceiling.jpg)] bg-cover bg-center px-6">
         <DotField />
         <Link href="/write" data-attr="start-writing-cta" className={`${BUTTON} relative bg-white! text-black! hover:bg-neutral-200!`}>

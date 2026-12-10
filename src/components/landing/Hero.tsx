@@ -12,9 +12,18 @@ export function Header() {
       <Link href="/" aria-label="Home" className="flex items-center">
         <Mark className="h-5 w-auto" />
       </Link>
-      <Link href="/write" data-attr="start-writing-header" className={`${CTA} px-4! py-2! text-sm!`}>
-        Start writing
-      </Link>
+      <nav className="flex items-center gap-6">
+        <Link
+          href="/changelog"
+          data-attr="changelog-header"
+          className="text-sm text-muted transition-colors duration-150 hover:text-foreground"
+        >
+          Changelog
+        </Link>
+        <Link href="/write" data-attr="start-writing-header" className={`${CTA} px-4! py-2! text-sm!`}>
+          Start writing
+        </Link>
+      </nav>
     </header>
   );
 }
