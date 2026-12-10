@@ -33,13 +33,22 @@ export default function Intro({ children }: { children: React.ReactNode }) {
     const show = () => root.classList.remove("intro-pending");
     if (reduced || !mark || !caret) return show();
 
-    // Everything where the intro leaves it, at once (left mid-way, it may be stuck there).
+    // Everything where the intro leaves it, at once (left mid-way, it may be stuck there):
+    // the animation only adds inline styles, so clearing them is the resting state.
     if (played) {
-      animate(mark, { y: 0, scale: 1, opacity: 1 }, { duration: 0 });
+      for (const el of [mark, ...fades]) {
+        el.style.removeProperty("transform");
+        el.style.removeProperty("opacity");
+      }
       for (const [k, v] of Object.entries(CARET)) caret.setAttribute(k, String(v));
-      if (fades.length) animate([...fades], { opacity: 1, y: 0 }, { duration: 0 });
       return show();
     }
+    // React's dev double-mount stops the first run at once, before this fires: only a run
+    // that's still going counts as played. A timer, not an animation frame, so it holds even
+    // where frames stall (a background tab).
+    const claim = setTimeout(() => {
+      if (!cancelled) played = true;
+    }, 0);
 
     async function play() {
       const r = mark!.getBoundingClientRect();
@@ -47,9 +56,6 @@ export default function Intro({ children }: { children: React.ReactNode }) {
       // Start as a dot (same drawing as the scroll mark in Problem.tsx), big, mid-screen.
       for (const [k, v] of Object.entries({ x: 3, y: 13, width: 6, height: 6, rx: 3 })) caret!.setAttribute(k, String(v));
       await animate(mark!, { y: dy, scale: 2.2, opacity: 0 }, { duration: 0 });
-      // React's dev double-mount stops the first run right away; only a run that gets this far counts.
-      if (cancelled) return;
-      played = true;
       await animate(mark!, { opacity: 1 }, { duration: 0.35, ease: "easeOut" });
       const { x, y, width, height, rx } = CARET;
       await animate(caret!, { attrX: x, attrY: y, width, height, rx }, { duration: 0.5, ease: EASE, delay: 0.15 });
@@ -66,6 +72,7 @@ export default function Intro({ children }: { children: React.ReactNode }) {
     play();
     return () => {
       cancelled = true;
+      clearTimeout(claim);
     };
   }, [animate, reduced, scope]);
 
