@@ -9,8 +9,10 @@ import { ProgressiveBlur } from "@/components/ui/skiper-ui/skiper41";
 // fading it would just hide its first and last lines.
 export default function ScrollFades() {
   const [scrolls, setScrolls] = useState(false);
-  // The landing page is one long scroll of sections: only a short fade under the header.
-  const landing = usePathname() === "/";
+  // The landing and changelog pages scroll under a fixed header and end in a footer:
+  // only a short fade under the header.
+  const pathname = usePathname();
+  const landing = pathname === "/" || pathname === "/changelog";
 
   useEffect(() => {
     const check = () => setScrolls(document.documentElement.scrollHeight > window.innerHeight + 1);
