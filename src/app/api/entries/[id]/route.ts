@@ -1,3 +1,4 @@
+import { demoReadOnly } from "@/lib/demoMode";
 import { MAX_ENTRY, rateLimit, tooLarge } from "@/lib/ratelimit";
 import { db, ENTRIES_TABLE, titleFrom } from "@/lib/supabase";
 
@@ -10,6 +11,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/entries/[id
 }
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/entries/[id]">) {
+  const readOnly = demoReadOnly();
+  if (readOnly) return readOnly;
   const limited = rateLimit(request, "write");
   if (limited) return limited;
   const { id } = await ctx.params;
@@ -30,6 +33,8 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/entries/[i
 }
 
 export async function DELETE(request: Request, ctx: RouteContext<"/api/entries/[id]">) {
+  const readOnly = demoReadOnly();
+  if (readOnly) return readOnly;
   const limited = rateLimit(request, "write");
   if (limited) return limited;
   const { id } = await ctx.params;

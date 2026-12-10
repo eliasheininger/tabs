@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { readProfile, resetProfile, updateProfile, writeProfile } from "@/lib/profile";
+import { demoReadOnly } from "@/lib/demoMode";
 import { rateLimit, tooLarge } from "@/lib/ratelimit";
 
 // Current profile as markdown.
@@ -12,6 +13,8 @@ export async function GET() {
 
 // Fold new writing + suggestion feedback into the profile.
 export async function POST(request: Request) {
+  const readOnly = demoReadOnly();
+  if (readOnly) return readOnly;
   const limited = rateLimit(request, "profile");
   if (limited) return limited;
   const { text, accepted, dismissed } = await request.json();
@@ -34,6 +37,8 @@ export async function POST(request: Request) {
 
 // Save a hand-edited profile as-is. Clearing all the text deletes it.
 export async function PUT(request: Request) {
+  const readOnly = demoReadOnly();
+  if (readOnly) return readOnly;
   const limited = rateLimit(request, "write");
   if (limited) return limited;
   const { markdown } = await request.json();

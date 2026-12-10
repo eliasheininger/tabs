@@ -11,8 +11,7 @@ const PREFIX = process.env.SUPABASE_TABLE_PREFIX ?? "";
 export const ENTRIES_TABLE = `${PREFIX}entries`;
 export const PROFILE_TABLE = `${PREFIX}writer_profile`;
 
-/** The deployment is the shared public demo (DEMO_MODE=true): demo notice, nightly reset. */
-export const DEMO_MODE = process.env.DEMO_MODE === "true";
+export { DEMO_MODE } from "./demoMode";
 
 let client: SupabaseClient | undefined;
 
