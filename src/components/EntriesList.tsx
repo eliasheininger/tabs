@@ -8,6 +8,7 @@ import { EntriesSkeleton } from "@/components/Loading";
 import { ICON_BUTTON, PAGE } from "@/components/layout";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
+import { DEMO_MODE } from "@/lib/demoMode";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 
 type EntrySummary = { id: string; title: string; preview: string };
@@ -102,11 +103,16 @@ export default function EntriesList() {
                     <Copy />
                     Copy
                   </MenuItem>
-                  <MenuSeparator />
-                  <MenuItem variant="destructive" onClick={() => remove(entry.id)}>
-                    <Trash2 />
-                    Delete
-                  </MenuItem>
+                  {/* The public demo is read-only. */}
+                  {!DEMO_MODE && (
+                    <>
+                      <MenuSeparator />
+                      <MenuItem variant="destructive" onClick={() => remove(entry.id)}>
+                        <Trash2 />
+                        Delete
+                      </MenuItem>
+                    </>
+                  )}
                 </MenuPopup>
               </Menu>
             </li>

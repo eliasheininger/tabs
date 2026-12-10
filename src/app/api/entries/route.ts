@@ -1,4 +1,5 @@
 import { plainLine, plainText } from "@/lib/plain";
+import { demoReadOnly } from "@/lib/demoMode";
 import { MAX_ENTRY, rateLimit, tooLarge } from "@/lib/ratelimit";
 import { db, ENTRIES_TABLE, titleFrom } from "@/lib/supabase";
 
@@ -29,6 +30,8 @@ export async function GET() {
 
 // Create an entry.
 export async function POST(request: Request) {
+  const readOnly = demoReadOnly();
+  if (readOnly) return readOnly;
   const limited = rateLimit(request, "write");
   if (limited) return limited;
   const { content } = await request.json();

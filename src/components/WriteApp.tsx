@@ -7,6 +7,7 @@ import { useNav } from "@/components/navState";
 import { PAGE } from "@/components/layout";
 import { focusEnd } from "@/components/markdown";
 import { track } from "@/lib/analytics";
+import { DEMO_MODE } from "@/lib/demoMode";
 
 const SAVE_DEBOUNCE_MS = 800;
 
@@ -43,6 +44,7 @@ export default function WriteApp({ entryId }: { entryId?: string }) {
     const content = pending.current;
     if (content === null) return;
     pending.current = null;
+    if (DEMO_MODE) return; // the public demo is read-only: write freely, nothing is kept
     const target = entry.current;
 
     const attempt = async (tries: number): Promise<void> => {

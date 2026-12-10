@@ -2,7 +2,7 @@
 
 Tab-to-accept autocomplete for writing, like old Cursor but for prose. You write, a short grey suggestion appears after the cursor, and Tab accepts it. Behind it sits a context layer: a plain-markdown writer profile that learns your voice, names and spellings from everything you write and keep.
 
-**Try the demo:** https://tabs-write.vercel.app (shared with everyone, reset every night).
+**Try the demo:** https://tabs-write.vercel.app (my own notes, read-only: type anything to try it, nothing is saved).
 
 ## What it does
 
@@ -52,7 +52,7 @@ You need Node 20+, [pnpm](https://pnpm.io), an [OpenRouter](https://openrouter.a
 
 ### Deploy
 
-Import the repo on [Vercel](https://vercel.com/new) and add the same environment variables. Don't set `DEMO_MODE`: that's only for the public demo (it shows a "this is a demo" notice and lets the nightly cron in `vercel.json` reset the tables). Without it the cron does nothing.
+Import the repo on [Vercel](https://vercel.com/new) and add the same environment variables. Don't set `DEMO_MODE`: that's only for the public demo (it shows a "this is a demo" notice, makes the app read-only, and lets the nightly cron in `vercel.json` reset the tables to `src/lib/demo.ts`). Without it the cron does nothing.
 
 ### Optional settings
 

@@ -38,7 +38,7 @@ export default function DemoNotice() {
       <CardHeader className="gap-1 px-4">
         <CardTitle className="font-medium leading-6">This is a demo</CardTitle>
         <CardDescription className="leading-5">
-          It runs on mock data that resets every night. Want the full app? Reach out.
+          These are my own notes and drafts. Write anything to try it; nothing is saved. Want the full app? Reach out.
         </CardDescription>
         <CardAction>
           <button type="button" aria-label="Dismiss" onClick={dismiss} className={`${ICON_BUTTON} -mt-1 -mr-1`}>

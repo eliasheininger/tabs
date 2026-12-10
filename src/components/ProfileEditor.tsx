@@ -6,6 +6,7 @@ import { useNav } from "@/components/navState";
 import { EDITOR, PAGE } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
 import { track } from "@/lib/analytics";
+import { DEMO_MODE } from "@/lib/demoMode";
 
 const SAVE_DEBOUNCE_MS = 600;
 // ⌘ S from the nav: the editor below listens for this.
@@ -61,6 +62,7 @@ function ContextText({ initial, onFailedChange }: { initial: string; onFailedCha
   const { parent } = useMarkdownEditor({
     initial,
     placeholder: "Nothing yet. It builds itself as you write.",
+    readOnly: DEMO_MODE, // the public demo's Context can be read, not changed
     onUpdate: (u) => {
       if (!u.docChanged) return;
       latest.current = u.state.doc.toString();

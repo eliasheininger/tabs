@@ -8,6 +8,7 @@ import { EDITOR } from "@/components/layout";
 import { useMarkdownEditor } from "@/components/markdown";
 import TouchKeys, { useTouch } from "@/components/TouchBar";
 import { track } from "@/lib/analytics";
+import { DEMO_MODE } from "@/lib/demoMode";
 
 const DEBOUNCE_MS = 200; // pause before asking; in-flight requests are cancelled as you type
 // Writer profile updates: after this much idle time, once enough has changed.
@@ -168,6 +169,7 @@ export default function Editor({
   });
 
   const syncProfile = useCallback(async () => {
+    if (DEMO_MODE) return; // the public demo's profile is read-only
     const text = viewRef.current?.state.doc.toString() ?? "";
     const { accepted, dismissed } = feedback.current;
     const change =

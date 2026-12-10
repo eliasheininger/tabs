@@ -132,6 +132,7 @@ export function useMarkdownEditor({
   extensions,
   onUpdate,
   autoFocus = false,
+  readOnly = false,
 }: {
   initial: string;
   placeholder: string;
@@ -139,6 +140,8 @@ export function useMarkdownEditor({
   extensions?: () => Extension[];
   onUpdate?: (u: ViewUpdate) => void;
   autoFocus?: boolean;
+  /** Shown but not editable (the public demo's Context). */
+  readOnly?: boolean;
 }) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -157,6 +160,7 @@ export function useMarkdownEditor({
         extensions: [
           markdownSetup(placeholder),
           ...(extensions?.() ?? []),
+          ...(readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []),
           EditorView.updateListener.of((u) => onUpdateRef.current?.(u)),
         ],
       }),
