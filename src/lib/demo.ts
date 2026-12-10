@@ -102,19 +102,6 @@ Things I'd want if I built it again:
 - A narrow version first: just *plan my day* and keep updating it as things move
 
 The broader version is an information sorter for everything. Photos, notes, screenshots, whatever. But I've learned that the broad version is where projects go to die.`,
-  `# WhatsApp is where the work already happens
-
-I keep coming back to the same pattern. People don't want another app, they want the thing to happen where they already are. For most of the people I've built for, that's **WhatsApp**.
-
-A short-term rental project was the first time I really saw it. Guests sent voice notes and photos of a broken boiler at midnight, and the agent had to figure out what was going on, open a ticket and only escalate when it really didn't know. The part I liked most: when a human solved something new, that fix could become a reusable skill after someone approved it.
-
-The same shape keeps showing up:
-
-- **Solar site visits.** Field staff send photos and voice notes, the tool checks them against a checklist, asks for what's missing and writes the report.
-- **Booking agent.** Answer questions and turn the inquiry into an appointment without ever leaving the chat.
-- **Voice orders for restaurants.** A server dictates, it becomes a structured ticket, someone checks it before it hits the kitchen.
-
-Maybe the real product is the layer underneath all of them: *messy input in, structured action out*.`,
   `# Energy data is the internet before Google
 
 Every time I look at energy projects I end up with fifteen tabs open. Grid operators, registries, zoning maps, PDFs from some ministry. The data exists, it's just scattered everywhere.
