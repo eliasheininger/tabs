@@ -11,11 +11,13 @@ import { db, DEMO_MODE, ENTRIES_TABLE, PROFILE_TABLE, titleFrom } from "./supaba
 export const DEMO_PROFILE = `# Writer profile
 
 ## About the writer
+
 - Elias. Introduces himself as "Hi I'm Elias".
 - Writes in English; German speaker, signs off "Lg".
 - Builds software, mostly AI tools.
 
 ## Voice and style
+
 - Short, plain sentences; one or two per paragraph, blank line between.
 - Casual and honest: "kind of", "right now", "for now", "honestly".
 - Opinion pieces start from "I believe" or "I think" and stay blunt; "Yet," opens the turn.
@@ -23,6 +25,7 @@ export const DEMO_PROFILE = `# Writer profile
 - Emails end with a feedback ask, then "Thanks," or "Lg" and "Elias" on its own line.
 
 ## Projects and work
+
 - Tabs: this app, inline autocomplete for writing. Runs in the browser for now; macOS planned.
 - Gisela: photos of letters become sorted, searchable paperwork.
 - Nova: a second brain for voice notes.
@@ -30,11 +33,13 @@ export const DEMO_PROFILE = `# Writer profile
 - Shitcheck: checks viral claims against the research.
 
 ## Phrasing and vocabulary
+
 - "To me personally"
 - "One of the things"
 - "I keep coming back to"
 
 ## Spellings
+
 - Elias
 - Tabs
 - macOS
