@@ -15,6 +15,7 @@ export async function chat({
   model: string;
   messages: ChatMessage[];
   maxTokens: number;
+  /** "low" / "medium" / "high", or "none" to turn thinking off. */
   reasoningEffort?: string;
   /** Preferred inference providers in order, e.g. ["cerebras", "groq"]. Falls back to others. */
   providers?: string[];
@@ -34,7 +35,12 @@ export async function chat({
     body: JSON.stringify({
       model,
       max_tokens: maxTokens,
-      ...(reasoningEffort ? { reasoning: { effort: reasoningEffort } } : {}),
+      // "none" turns thinking off (hybrid models think by default); unset sends nothing.
+      ...(reasoningEffort === "none"
+        ? { reasoning: { enabled: false } }
+        : reasoningEffort
+          ? { reasoning: { effort: reasoningEffort } }
+          : {}),
       ...(providers?.length ? { provider: { order: providers, allow_fallbacks: true } } : {}),
       messages,
     }),
