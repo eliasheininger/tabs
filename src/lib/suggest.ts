@@ -3,28 +3,35 @@
 
 import { chat } from "./openrouter";
 
-// Latency matters most here: gpt-oss-120b on Cerebras/Groq answers in ~0.5s (Haiku ~1.2s).
-const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-oss-120b";
-const PROVIDERS = (process.env.OPENROUTER_PROVIDERS ?? "cerebras,groq").split(",").filter(Boolean);
-// "none" for models that don't reason (Llama, Qwen instruct…): no reasoning parameter is sent.
-const REASONING_EFFORT = process.env.OPENROUTER_REASONING_EFFORT || "low";
+// Latency matters most here: Qwen3.8-27B on Cerebras answers in ~0.35s with thinking off,
+// and its wording is plainer than gpt-oss-120b's. Claude Haiku 5.5 is a bit better still
+// but takes ~1s.
+const MODEL = process.env.OPENROUTER_MODEL || "qwen/qwen3.8-27b";
+const PROVIDERS = (process.env.OPENROUTER_PROVIDERS ?? "cerebras").split(",").filter(Boolean);
+// "none" turns thinking off (hybrid models such as Qwen, GLM or Haiku think by default).
+// Off by default only for the default model: some models refuse it (gpt-oss, GLM-5.3…),
+// so a model set in env without an effort keeps its own default.
+const REASONING_EFFORT =
+  process.env.OPENROUTER_REASONING_EFFORT || (process.env.OPENROUTER_MODEL ? undefined : "none");
 const COUNT = 5;
+// Suggestion length in words (SUGGEST_WORDS=min-max). Longer ones are rarely right word
+// for word, but their first words are right about as often as a short one's, so they give
+// the writer more to take.
+const [MIN_WORDS, MAX_WORDS] = (process.env.SUGGEST_WORDS || "4-7").split("-").map(Number);
 
-const SYSTEM_PROMPT = `You are the autocomplete engine inside a minimal writing app. You predict what the writer will type next.
+// Modelled on Codex's prompt suggestion prompt (openai/codex, codex-rs/tui/assets/
+// prompt_suggestion.txt): say it's an app request, say how the suggestion is shown,
+// predict from the whole text, make the move the text supports, no invented agenda,
+// grounded over generic, empty only when every move is arbitrary.
+const SYSTEM_PROMPT = `This is an app-generated request for an inline writing suggestion. The writer did not write this message.
 
-Return exactly ${COUNT} alternative continuations as JSON: {"suggestions": ["...", "..."]}. Output nothing else.
+Your suggestions appear as grey text right after the writer's cursor. They can accept one with Tab, switch to another, or ignore them and keep typing; nothing is inserted unless they accept it.
 
-Rules:
-- Each continuation is the exact text to insert at the cursor, in the writer's voice, tense and language.
-- The user message says where the cursor is. Follow it exactly:
-  - Mid-sentence: continue that same sentence. The first words must fit grammatically right after the last words before the cursor (after "I'm looking forward", "to seeing you" fits, "seeing you" does not).
-  - After a finished sentence (it ends with . ! or ?): start the NEXT sentence, with a capital letter. Never tack a clause onto the finished sentence ("which…", "and…", "so…", "making…", "allowing…" are wrong there).
-- Keep each short: aim for 3 to 4 words, never more than 4 (a word you repeat from before the cursor doesn't count). Fewer only when that finishes the sentence or a natural phrase; never a lone filler word ("But", "However"). Predict only the next few words the writer is most likely to type, not the rest of the sentence: a short guess is right far more often than a long one. Stopping mid-sentence is expected; only end with . ! or ? when the sentence really ends within those words.
-  - Good: after "I think the biggest problem with remote work is" → "the lack of structure", "staying focused at home", "that nobody talks anymore". Bad: "the lack of spontaneous collaboration that fuels creativity." (too long), "the lack" (too little).
-- Make the options meaningfully different (different likely next words), most likely first.
-- Never repeat text that is already before the cursor.
-- Never invent specific facts (surnames, dates, places, numbers, people) that are not in the text or the writer profile. Use the exact spellings from the profile.
-- If the text looks finished or nothing natural follows (e.g. right after a sign-off and name), return {"suggestions": []}.`;
+Predict the next words this writer will actually type, from the whole text so far. Before choosing, work out what the text is doing at the cursor: finishing the current sentence, giving the reason, example or detail the last sentence sets up, adding the next item of a list, answering a question it just asked, or closing a message. Choose the move the text itself supports, in this writer's own words, tense and language. Stock phrases that pivot away from the point ("Let me know", "Feel free to", "This could also") are only right when the text is actually wrapping up. Keep the names, terms and spellings the text and the writer profile already use, without inventing facts (names, dates, places, numbers) or a new topic.
+
+Each suggestion is the exact text to insert at the cursor. Mid-sentence, its first word must fit grammatically right after the last word before the cursor (after "I'm looking forward", "to seeing you" fits, "seeing you" does not). After a finished sentence, it starts the next sentence with a capital letter, never a clause tacked onto the finished one. Aim for ${MIN_WORDS} to ${MAX_WORDS} words, never more than ${MAX_WORDS} (a word repeated from before the cursor doesn't count), and stop at a natural break: the end of a phrase, clause or sentence. Fewer than ${MIN_WORDS} only when the sentence really ends sooner; never a lone word that only starts a thought ("But", "The", "I"). End with . ! or ? only when the sentence really ends there. Never repeat text already before the cursor.
+
+Set suggestions to ${COUNT} different continuations (different next words), most likely first, as JSON only: {"suggestions": ["...", "..."]}. No explanation. Prefer a grounded prediction; return {"suggestions": []} only if the text is finished or every concrete next move is arbitrary.`;
 
 export type SuggestInput = {
   before: string;
@@ -73,8 +80,10 @@ The profile tells you HOW the writer writes (voice, tone, name, spellings), neve
 
   const content = await chat({
     model: MODEL,
-    maxTokens: 2000,
-    reasoningEffort: REASONING_EFFORT === "none" ? undefined : REASONING_EFFORT,
+    // Five short suggestions are ~100 tokens; thinking needs room on top. OpenRouter holds
+    // credit for the whole cap while a request is in flight, so keep it tight.
+    maxTokens: REASONING_EFFORT === "none" ? 300 : 2000,
+    reasoningEffort: REASONING_EFFORT,
     providers: PROVIDERS,
     signal,
     messages: [
@@ -152,11 +161,11 @@ export function cursorState(before: string): CursorState {
 }
 
 const CURSOR_HINT: Record<CursorState, string> = {
-  start: "Cursor: at the very start of the text. Write its first few words.",
-  "new-line": "Cursor: at the start of a new line. Write the first few words of that line, starting with a capital letter.",
+  start: "Cursor: at the very start of the text. Write its first words.",
+  "new-line": "Cursor: at the start of a new line. Write the first words of that line, starting with a capital letter.",
   "sentence-end":
-    "Cursor: right after a FINISHED sentence. Every suggestion must be the first few words of a NEW sentence, starting with a capital letter. Do not continue the previous sentence.",
-  "mid-sentence": "Cursor: in the middle of a sentence. Give the next few words of that same sentence so the join reads naturally.",
+    "Cursor: right after a FINISHED sentence. Every suggestion must be the first words of a NEW sentence, starting with a capital letter. Do not continue the previous sentence.",
+  "mid-sentence": "Cursor: in the middle of a sentence. Give the next words of that same sentence so the join reads naturally.",
 };
 
 // A new sentence starts with a capital letter, a digit, or an opening quote/bracket.
@@ -164,16 +173,32 @@ function startsSentence(s: string): boolean {
   return /^\s*["'‘“(\[]?[\p{Lu}\p{N}]/u.test(s);
 }
 
-function parseSuggestions(content: string, before: string, partial: string): string[] {
+// A JSON string body ("say \"hi\"") back to text; left as is if it doesn't parse.
+function unquote(body: string): string {
+  try {
+    return JSON.parse(`"${body}"`);
+  } catch {
+    return body;
+  }
+}
+
+export function parseSuggestions(content: string, before: string, partial: string): string[] {
   let list: unknown[] | null = null;
   const json = content.match(/\{[\s\S]*\}/);
   try {
     if (json) list = JSON.parse(json[0]).suggestions ?? [];
   } catch {
-    // fall through to line parsing
+    // handled below
+  }
+  // Broken JSON (Qwen sometimes adds a stray "]" or drops the "}"): take the quoted
+  // strings after the key.
+  const at = content.indexOf('"suggestions"');
+  if (!Array.isArray(list) && at >= 0) {
+    list = [...content.slice(at + 13).matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => unquote(m[1]));
   }
   // An empty list is a valid answer ("nothing to add"); only fall back if JSON failed.
-  if (!Array.isArray(list)) list = content.split("\n");
+  // Never show JSON itself as a suggestion.
+  if (!Array.isArray(list)) list = content.split("\n").filter((l) => !/[{}[\]]/.test(l));
 
   const seen = new Set<string>();
   return list

@@ -58,10 +58,11 @@ Import the repo on [Vercel](https://vercel.com/new) and add the same environment
 
 | Variable | What it does |
 | --- | --- |
-| `OPENROUTER_MODEL` | Suggestion model. Default `openai/gpt-oss-120b`, the fastest good option. |
-| `OPENROUTER_PROVIDERS` | Preferred providers in order. Default `cerebras,groq` (fast inference). |
-| `OPENROUTER_REASONING_EFFORT` | Default `low`. Set `none` for non-reasoning models. |
+| `OPENROUTER_MODEL` | Suggestion model. Default `qwen/qwen3.8-27b`: fast and plain-spoken. `openai/gpt-oss-120b` (with effort `low`, providers `cerebras,groq`) was the previous default. |
+| `OPENROUTER_PROVIDERS` | Preferred providers in order. Default `cerebras` (fast inference). |
+| `OPENROUTER_REASONING_EFFORT` | `none` turns thinking off, `low`/`medium`/`high` turn it on. Default: off for the default model; a model you set yourself keeps its own default unless you set this too. |
 | `OPENROUTER_PROFILE_MODEL` | Model that rewrites the profile in the background. Default `anthropic/claude-sonnet-5.5`. |
+| `SUGGEST_WORDS` | Suggestion length in words, min-max. Default `4-7`. |
 | `SUPABASE_TABLE_PREFIX` | Use prefixed tables (e.g. `private_` → `private_entries`) to keep two sets in one project. Run the schema again with the prefixed names. |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Basic [PostHog](https://posthog.com) product analytics. Off when unset. Never records sessions or the writing itself. |
 | `DEMO_MODE`, `CRON_SECRET` | Public demo only (see Deploy). |
